@@ -13,5 +13,5 @@ menu = ReplyKeyboardMarkup(
 )
 
 AI = InlineKeyboardMarkup([
-    [InlineKeyboardButton(f'{emoji.TECHNOLOGIST_LIGHT_SKIN_TONE}AI', callback_data='start_AI')],
+    [InlineKeyboardButton(f'{emoji.TECHNOLOGIST_LIGHT_SKIN_TONE}AI Photo', callback_data='start_AI')],
 ])

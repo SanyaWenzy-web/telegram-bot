@@ -2,8 +2,9 @@ from pyrogram import Client, filters
 import settings, keyboards
 from Sqlite import Database
 import random
-
+from Stablecog_AI import generate
 from settings import information
+from pyrogram.types import ForceReply, InlineKeyboardMarkup
 
 db = Database()
 
@@ -37,6 +38,28 @@ async def stats(client, message):
     await message.reply_text(f"📊 **Community Stats**\n\n"
     f"Wow! Our family has grown to **{total} members**!\n"
     f"Thanks for being part of this journey! 🚀")
+
+query_text = "Enter a prompt for image generation"
+@bot.on_callback_query()
+async def callback_query(client, callback_query):
+    if callback_query.data == "start_AI":
+        await callback_query.message.reply_text(query_text, reply_markup=ForceReply(True))
+
+@bot.on_message(filters.reply)
+async def reply(client, message):
+    if message.reply_to_message.text == query_text:
+        query = message.text
+        await message.reply_text(f"Generating image for the prompt '{query}', please wait a moment...")
+        images = generate(query)
+
+        if images:
+            await bot.send_photo(
+                message.chat.id,
+                images[0],
+                reply_to_message_id=message.id,
+                reply_markup=keyboards.menu)
+        else:
+            await message.reply_text("An error occurred, please try again", reply_markup=keyboards.menu)
 
 @bot.on_message(filters.command("tools") | button_filter(keyboards.btn_tools))
 async def tools(client, message):
